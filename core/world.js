@@ -75,9 +75,11 @@ export class World {
   get formRight() { return this.desk.ticker === NAME && this.desk.picture === OWN; }
 }
 
+/** The world a saved run starts from. */
+export const again = (run, brain) => new World({ brain, seed: run.seed, desk: { test: run.test, ...(run.any ? { any: true } : {}) }, answers: run.answers, ...(run.heat ? { heat: run.heat } : {}) });
 /** Run a saved run again from its seed and compare every peck and every hash with what was saved. */
 export function verify(run, brain) {
-  const w = new World({ brain, seed: run.seed, desk: { test: run.test }, answers: run.answers });
+  const w = again(run, brain);
   const bad = (why) => ({ ok: false, why, pecks: w.n });
   if (brain.hash !== run.brain) return bad('The brain is not the one the run used.');
   if (w.start !== run.start) return bad('The run does not start from its seed.');

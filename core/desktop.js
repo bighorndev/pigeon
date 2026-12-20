@@ -93,7 +93,7 @@ export function draw(s, scr = new Screen()) {
   scr.px.set(WALL);
   scr.zone(0, 0, W, H, null, 'the wallpaper');
   scr.rect(0, 0, W, 12, PAPER); scr.rect(0, 12, W, 1, INK);
-  const note = s.coin ? `$${NAME} launched` : s.test ? 'test chain' : 'Solana';
+  const note = s.coin ? `$${s.any ? s.ticker : NAME} launched` : s.test ? 'test chain' : 'Solana';
   scr.text('Loft', 6, 3, INK, 1); scr.text(note, W - 6 - widthOf(note), 3, DARK);
   APPS.forEach((app, i) => {
     const y = 18 + i * 44;
@@ -175,7 +175,7 @@ function browser(scr, s) {
   if (s.page !== 'launch') return;
   if (s.coin) {
     scr.picture(Math.max(0, s.picture), 66, 62, 60); scr.shape(66, 62, 60, 60, 'its own picture');
-    scr.text(`$${NAME}`, 138, 64, INK, 2); scr.text(s.test ? 'is on the test chain' : 'is live on Solana', 138, 86, DARK); scr.text(s.coin.slice(0, 22), 138, 100, DARK);
+    scr.text(`$${s.any ? s.ticker : NAME}`, 138, 64, INK, 2); scr.text(s.test ? 'is on the test chain' : 'is live on Solana', 138, 86, DARK); scr.text(s.coin.slice(0, 22), 138, 100, DARK);
     scr.rect(66, 136, 276, 1, PALE); scr.text('One pigeon, one coin.', 66, 146, DARK); scr.button('Close', 66, 166, 100, 28, ['close'], { label: 'the Close button' });
     return;
   }
@@ -189,7 +189,7 @@ function browser(scr, s) {
   if (s.typing) keyboard(scr); else { scr.rect(62, 150, 284, 1, PALE); scr.text('A coin needs a name and a picture.', 62, 160, GREY); }
 }
 function wallet(scr, s) {
-  scr.text('Wallet', 66, 46, INK, 2); scr.text(s.coin ? 'Locked. It has signed its one coin.' : 'Signs one thing: the coin PIGEON.', 66, 70, DARK);
+  scr.text('Wallet', 66, 46, INK, 2); scr.text(s.coin ? 'Locked. It has signed its one coin.' : s.any ? `Signs one coin, paired with ${NAME}.` : 'Signs one thing: the coin PIGEON.', 66, 70, DARK);
   scr.text('Nothing can be sent from here.', 66, 84, DARK); scr.rect(66, 104, 276, 1, PALE); scr.text(s.test ? 'Network: test chain' : 'Network: Solana', 66, 114, DARK);
 }
 function notes(scr, s) {
@@ -241,6 +241,7 @@ export function peck(s, scr, x, y) {
       return go({ box: { kind: 'sign' }, typing: false }, 'Pressed Launch. The wallet opened');
     case 'reject': return go({ box: null }, 'Rejected the transaction');
     case 'approve': // the wallet's own rule, not the page's: one coin, this name, this picture
+      if (s.any && s.ticker.length > 1 && s.picture >= 0) return { ...go({ box: { kind: 'sending' } }, `Approved $${s.ticker}`), sign: true }; // the second wallet: any name it can peck, any picture
       if (s.ticker !== NAME) return go(say('The wallet will not sign that.', `It only signs for ${NAME}.`), `Wallet refused the name ${s.ticker}`);
       if (s.picture !== OWN) return go(say('The wallet will not sign that.', 'The picture is not a pigeon.'), `Wallet refused ${PICTURES[s.picture].file}`);
       return { ...go({ box: { kind: 'sending' } }, 'Approved the transaction'), sign: true };
