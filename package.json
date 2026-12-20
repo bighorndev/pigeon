@@ -2,6 +2,7 @@
   "name": "pigeon",
   "version": "1.0.0",
   "private": true,
+  "license": "MIT",
   "type": "module",
   "description": "A virtual pigeon with a computer and a Solana wallet.",
   "scripts": {

@@ -1,12 +1,14 @@
 # PIGEON
 
+**[www.peckbrain.fun](https://www.peckbrain.fun)**
+
 A virtual pigeon with a computer and a Solana wallet. It looks at the pixels on a small desktop, pecks the keys and
 buttons, and tries to launch its own coin. Every peck is recorded, and anyone can run the recording again and get the
 same pecks.
 
-**Status: no coin exists.** The recording in `data/rehearsal.json` is a rehearsal on a test copy of Solana, with
-pump.fun's own program and test SOL. If a coin is launched, `data/launch.json` will hold that run and the site will link
-its transaction.
+**Status: the pigeon hasn't launched a coin on Solana.** The recording in `data/rehearsal.json` is from a test copy of
+Solana, with pump.fun's own program and test SOL. If the pigeon launches one, `data/launch.json` will hold that run and
+the site will link its transaction. Until then the site shows it live, with the wallet switched off.
 
 ## Run it
 
@@ -73,11 +75,18 @@ node launch/launch.mjs --cluster mainnet --key keys/wallet.json --uri https://yo
 
 Keep the key file out of git. `keys/` is ignored here.
 
+### Its other coins
+
+`launch/coins.mjs` gives the pigeon a second wallet that signs any name it manages to type, and pairs each coin with the
+main one on pump.fun. The only names it refuses are PIGEON and ones it has already used. The run is worked out quickly and
+shown at a pigeon's speed. Every attempt is numbered, and each coin's run is published next to it.
+
 ## Credits
 
-- Layout inspired by [ratbrain.dev](https://ratbrain.dev/). None of its code is used.
+- The idea of an animal brain you can watch and check owes a lot to [ratbrain.dev](https://ratbrain.dev/). None of its code is
+  used.
 - Photographs in the picture folder: a loaf and a marble head (CC0) and a cat (public domain), from Wikimedia Commons.
-- Fonts: Archivo, IBM Plex Mono and Instrument Serif, all under the SIL Open Font License.
+- Fonts: Archivo and IBM Plex Mono, both under the SIL Open Font License.
 - The 3D view uses [three.js](https://threejs.org/) (MIT).
 
 Code is under the MIT License. The pigeon logo isn't part of that licence.
