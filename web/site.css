@@ -67,6 +67,9 @@ svg .solid{fill:currentColor;stroke:none}
 .tabs{display:flex;gap:4px}.tabs button{min-height:44px;padding:0 16px;border-radius:8px;font-size:15px;font-weight:500;color:var(--subtle)}.tabs [aria-pressed=true]{color:var(--ink);background:var(--idle)}
 .notice{margin-top:20px;padding:16px 18px;background:var(--deep);border-radius:8px;font-size:15px;overflow-wrap:anywhere}.notice a{text-decoration:underline}
 
+.coins{padding-top:40px}.coins>p{color:var(--subtle);max-width:60ch}
+#coin-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,380px),1fr));gap:14px;margin-top:20px}#coin-list li{display:grid;grid-template-columns:112px minmax(0,1fr);gap:18px;align-items:center;padding:12px;border-radius:12px;background:var(--deep)}#coin-list img{width:112px;height:112px;border-radius:8px;display:block;image-rendering:pixelated}
+#coin-list h3{font-size:22px;font-weight:640;letter-spacing:-.02em;line-height:1.2;overflow-wrap:anywhere}#coin-list p{font-size:14px;color:var(--subtle);margin-top:2px}.coin-links{display:flex;flex-wrap:wrap;align-items:center;gap:0 16px;margin-top:8px;font-size:14px}.coin-links a{text-decoration:underline;display:inline-flex;align-items:center;min-height:44px}.coin-links .action{min-height:40px;padding:0 14px;font-size:14px}
 .board{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:28px 72px;padding-top:44px}
 .board>*{min-width:0}
 .bar{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;margin-bottom:8px}
@@ -119,5 +122,6 @@ figure{margin:24px 0 4px}figure svg{width:100%;height:auto;display:block;backgro
   .mast-row{gap:8px;min-height:60px;flex-wrap:wrap;padding-bottom:6px}.mark{width:38px;height:32px}.mast nav{order:3;width:100%;margin:0 0 4px -10px}.mast nav a{font-size:15px;padding:0 10px}.head-actions{margin-left:auto}
   .options li{grid-template-columns:60px 50px minmax(0,1fr);gap:12px}.options canvas{width:60px;height:47px}.options b{font-size:14px}.bar h2,.row h2,.side h2,.head h2,.checks article>h2{font-size:20px}.record{height:150px}
   .facts div{grid-template-columns:78px minmax(0,1fr)}.history li{grid-template-columns:58px 22px minmax(0,1fr)}.history code{display:none}.pair{width:100%}.pair .action{flex:1}
+  .window-foot p{display:block}.window-foot b,.window-foot .mono{display:block}.window-foot .mono{min-height:1.5em;margin-top:4px}
 }
 @media(prefers-reduced-motion:reduce){*,*::before{transition:none!important}}
