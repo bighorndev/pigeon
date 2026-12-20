@@ -1,0 +1,126 @@
+{
+ "pecks": 320000,
+ "grain": 23578,
+ "brain": "5e2f1b59c14aab12ffed58faa65d76523d0d3c98b1111ef73d2e2f67fe1d91c0",
+ "weights": 85075,
+ "curve": [
+  {
+   "pecks": 20000,
+   "grain": 1348,
+   "median": 200,
+   "worst": 200,
+   "finished": 0
+  },
+  {
+   "pecks": 40000,
+   "grain": 2769,
+   "median": 200,
+   "worst": 200,
+   "finished": 0
+  },
+  {
+   "pecks": 60000,
+   "grain": 4252,
+   "median": 200,
+   "worst": 200,
+   "finished": 0
+  },
+  {
+   "pecks": 80000,
+   "grain": 5737,
+   "median": 200,
+   "worst": 200,
+   "finished": 0
+  },
+  {
+   "pecks": 100000,
+   "grain": 7252,
+   "median": 200,
+   "worst": 200,
+   "finished": 0.14285714285714285
+  },
+  {
+   "pecks": 120000,
+   "grain": 8751,
+   "median": 165,
+   "worst": 200,
+   "finished": 0.7142857142857143
+  },
+  {
+   "pecks": 140000,
+   "grain": 10256,
+   "median": 57,
+   "worst": 200,
+   "finished": 0.8571428571428571
+  },
+  {
+   "pecks": 160000,
+   "grain": 11764,
+   "median": 24,
+   "worst": 49,
+   "finished": 1
+  },
+  {
+   "pecks": 180000,
+   "grain": 13262,
+   "median": 22,
+   "worst": 200,
+   "finished": 0.7142857142857143
+  },
+  {
+   "pecks": 200000,
+   "grain": 14756,
+   "median": 17,
+   "worst": 25,
+   "finished": 1
+  },
+  {
+   "pecks": 220000,
+   "grain": 16230,
+   "median": 16,
+   "worst": 56,
+   "finished": 1
+  },
+  {
+   "pecks": 240000,
+   "grain": 17723,
+   "median": 16,
+   "worst": 46,
+   "finished": 1
+  },
+  {
+   "pecks": 260000,
+   "grain": 19206,
+   "median": 18,
+   "worst": 24,
+   "finished": 1
+  },
+  {
+   "pecks": 280000,
+   "grain": 20668,
+   "median": 18,
+   "worst": 23,
+   "finished": 1
+  },
+  {
+   "pecks": 300000,
+   "grain": 22128,
+   "median": 17,
+   "worst": 20,
+   "finished": 1
+  },
+  {
+   "pecks": 320000,
+   "grain": 23578,
+   "median": 15,
+   "worst": 20,
+   "finished": 1
+  }
+ ],
+ "final": {
+  "tries": 60,
+  "best": 14,
+  "median": 16,
+  "worst": 34
+ }
+}
