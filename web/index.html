@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PIGEON | A pigeon with a computer and a wallet</title>
+<meta name="description" content="A virtual pigeon has a computer and a Solana wallet. It reads the screen, pecks the keys and tries to launch its own coin. Every peck is recorded.">
+<meta name="theme-color" content="#04412f">
+<!--og-->
+<link rel="icon" href="/img/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
+<link rel="preload" as="font" type="font/woff2" href="/fonts/archivo.woff2" crossorigin>
+<link rel="stylesheet" href="/site.css">
+<script src="/theme.js"></script>
+<script type="module" src="/app.js"></script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<svg class="symbols" aria-hidden="true">
+  <symbol id="i-source" viewBox="0 0 24 24"><path d="m7 6-6 6 6 6M17 6l6 6-6 6M14 3l-4 18"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4m0-14.2-1.4 1.4M6.3 17.7l-1.4 1.4"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.5 14.5A8.8 8.8 0 0 1 9.500 3.500a8.800 8.800 0 1 0 11 11Z"/></symbol>
+  <symbol id="i-again" viewBox="0 0 24 24"><path d="M3 4v6h6M3.200 9.800a9 9 0 1 1 2.100 8.300"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path class="solid" d="M6 4h4v16H6Zm8 0h4v16h-4Z"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path class="solid" d="m7 3.500 13 8.500-13 8.500Z"/></symbol>
+  <symbol id="i-screen" viewBox="0 0 24 24"><rect x="2" y="3.500" width="20" height="13.500" rx="2"/><path d="M12 17v4m-5 0h10"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-net" viewBox="0 0 24 24"><circle cx="5" cy="6" r="2.500"/><circle cx="5" cy="18" r="2.500"/><circle cx="19" cy="12" r="2.500"/><path d="M7.400 7 16.600 11M7.400 17l9.200-4"/></symbol>
+  <symbol id="i-steps" viewBox="0 0 24 24"><path d="M2 20h5v-5h5v-5h5V5h5"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M4 6h3m4 0h9M4 12h3m4 0h9M4 18h3m4 0h9"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 20h16"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4V5a1 1 0 0 1 1-1h10v1"/></symbol>
+</svg>
+
+<header class="mast"><div class="wrap mast-row">
+  <a href="#desktop" class="identity" aria-label="Pigeon, home"><span class="mark" aria-hidden="true"></span></a>
+  <button id="ca" class="ca" type="button" hidden><span>CA</span> <b translate="no"></b><svg aria-hidden="true"><use href="#i-copy"/></svg></button>
+  <nav aria-label="Primary"><a href="#desktop" aria-current="page">Desktop</a><a href="#how">How it works</a><a href="#proof">Proof</a></nav>
+  <div class="head-actions">
+    <a id="x" hidden target="_blank" rel="noopener">X</a>
+    <a id="source" class="source" hidden target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-source"/></svg><span>Open source</span></a>
+    <button id="theme" class="icon" type="button" aria-label="Switch to the light page"><svg aria-hidden="true"><use href="#i-sun"/></svg></button>
+  </div>
+</div></header>
+<noscript><p class="wrap notice">The pigeon runs in your browser, so it needs JavaScript. The explanation and the proof are still readable below.</p></noscript>
+
+<main id="content" tabindex="-1">
+<section data-page="desktop" aria-labelledby="title">
+  <div class="loft" id="computer" tabindex="-1">
+    <div class="stage" id="stage"><span id="stage-note">Feathers loading</span></div>
+    <div class="wrap loft-in">
+      <div class="intro">
+        <h1 id="title" aria-label="PIGEON"><!--wordmark--></h1>
+        <p id="caption">It looks at the screen, picks something and pecks it. Everyone sees the same pigeon at the same moment.</p>
+      </div>
+      <section class="window" aria-labelledby="t-screen">
+        <div class="window-bar"><h2 id="t-screen">Its computer</h2><span class="mono" id="coords" translate="no"></span></div>
+        <div class="desktop" id="desk"><canvas id="screen" width="1440" height="960" role="img" aria-label="The pigeon's desktop"></canvas><span class="beak" id="beak" aria-hidden="true"></span></div>
+        <div class="window-foot"><p><b id="now" role="status">Looking at the screen</b><span class="mono" id="wasted"></span></p><ol id="steps" aria-label="Steps to a launch"></ol></div>
+      </section>
+      <dl class="tally">
+        <div class="most"><dt id="n-count-label">Pecks this sitting</dt><dd id="n-count">0</dd></div>
+        <div><dt>Now</dt><dd id="doing">Loading</dd></div>
+        <div><dt>Walking</dt><dd><span id="n-speed">0</span> <small>cm/s</small></dd></div>
+        <div><dt>Beak above glass</dt><dd><span id="n-beak">0</span> <small>cm</small></dd></div>
+      </dl>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <div class="player">
+      <div class="tabs" hidden role="group" aria-label="What to watch"><button type="button" data-mode="live" aria-pressed="true">Live</button><button type="button" data-mode="run" aria-pressed="false">Launch</button></div>
+      <div class="controls" role="group" aria-label="Playback">
+        <output id="clock" hidden aria-label="Time in the run">00:00.0</output>
+        <button id="pause" class="action solid" type="button" hidden><svg aria-hidden="true"><use href="#i-pause"/></svg><span>Pause</span></button>
+        <button id="again" class="action" type="button" hidden><svg aria-hidden="true"><use href="#i-again"/></svg><span>Restart</span></button>
+      </div>
+    </div>
+    <p class="notice" id="notice" role="status" hidden></p>
+    <div class="board">
+      <section class="mind" aria-labelledby="t-net">
+        <div class="bar"><h2 id="t-net">What it might peck next</h2><span class="mono" id="net-size"></span></div>
+        <ol class="options" id="options" aria-label="Its five likeliest pecks"></ol>
+        <div class="eyes">
+          <div><p>Screen eye<span>The whole desktop, and what just changed</span></p><svg class="dots" id="dots-a" viewBox="0 0 64 32" aria-hidden="true"></svg><svg class="bars" id="bars-a" viewBox="0 0 192 48" preserveAspectRatio="none" aria-hidden="true"></svg></div>
+          <div><p>Shape eye<span>The thing it picked, up close</span></p><svg class="dots" id="dots-b" viewBox="0 0 48 32" aria-hidden="true"></svg><svg class="bars" id="bars-b" viewBox="0 0 192 48" preserveAspectRatio="none" aria-hidden="true"></svg></div>
+        </div>
+      </section>
+      <section class="diary" aria-labelledby="t-log">
+        <div class="bar"><h2 id="t-log">Input log</h2><a class="plain" href="#proof">Check it</a></div>
+        <ol class="log" id="log" aria-label="Latest first"></ol>
+      </section>
+    </div>
+    <section class="trace" aria-labelledby="t-rec">
+      <div class="bar"><h2 id="t-rec">Every peck, one step up</h2><span class="mono" id="rate"></span></div>
+      <canvas class="record" id="record" role="img" aria-label="Pecks over time"></canvas>
+      <p class="under-note">A slash marks a peck that did something. Skinner drew his pigeons’ pecks the same way.</p>
+    </section>
+    <p class="foot" id="foot"></p>
+  </div>
+</section>
+
+<section data-page="how" class="reading wrap" aria-labelledby="how-title" hidden>
+  <div class="lead"><h1 id="how-title">How a pigeon learns to use a computer</h1><p>It sees pixels and it pecks. Grain did the teaching.</p></div>
+  <div class="paper">
+    <article>
+      <section class="row"><h2>What it sees</h2><div>
+      <p>The pigeon stands on a 360 by 240 pixel screen. One small network takes in the whole screen at a glance and looks closely at the part that changed last. A second network looks at the pixels around each shape on the screen: keys, buttons, icons, pictures and plain words. It isn’t told which shapes do anything.</p>
+      <p>The two networks produce one number for every shape: how much grain the pigeon expects for pecking it. It usually pecks the highest. Sometimes it doesn’t.</p>
+      </div></section>
+      <section class="row"><h2>How it was taught</h2><div>
+      <p id="how-train">It started with random weights and pecked at random. Whenever a peck brought a launch one step closer, it got grain. Any other peck got nothing. B. F. Skinner called this shaping, and he used it on real pigeons.</p>
+      <p>One thing is built in, not learned: when a peck does nothing, that spot gets less interesting until the screen changes.</p>
+      <figure><svg id="curve" viewBox="0 0 640 260" role="img" aria-label="Pecks needed to launch, falling as training goes on"></svg><figcaption id="curve-note"></figcaption></figure>
+      </div></section>
+      <section class="row"><h2>How it spells</h2><div>
+      <p>There is no typing macro. To write PIGEON it has to find six keys in the right order, and the only clue is what the name field looks like so far. When it hits a wrong key it has to notice and rub it out. Real pigeons can do a version of this: in 2016 researchers taught four of them to tell real four-letter words from nonsense.</p>
+      </div></section>
+      <section class="row"><h2>How it moves</h2><div>
+      <p>It walks at up to 36 cm a second on a screen 120 cm wide. Its head holds still over the ground, then jumps forward, as a pigeon’s does. A beak is not a mouse: every peck lands a few pixels off, and about one in 25 slips. Those misses are in the log too.</p>
+      </div></section>
+      <section class="row"><h2>What we decided for it</h2><div>
+      <p>We built the computer, the launch page and the wallet rule. We chose the name and drew its picture, and training only paid out for those. The wallet signs one thing: a coin called PIGEON with the pigeon’s own picture. If the form says anything else, the wallet refuses and the pigeon has to fix it.</p>
+      <p>We don’t touch the run. During a run the pigeon learns nothing, gets no grain and no help, and nobody presses a key for it.</p>
+      </div></section>
+      <section class="row"><h2>After the launch</h2><div>
+      <p>The grain stops, and it carries on pecking. It writes notes, eats the crumbs and reads the weather. Its moves are worked out from the launch transaction’s signature, so every browser shows the same pigeon doing the same thing at the same moment, without a server in between.</p>
+      </div></section>
+    </article>
+    <aside class="row"><h2>Reading</h2><div>
+      <ul class="refs">
+        <li><a href="https://doi.org/10.1073/pnas.1607870113">Orthographic processing in pigeons, 2016</a></li>
+        <li><a href="https://doi.org/10.1037/h0045345">Skinner, Pigeons in a pelican, 1960</a></li>
+        <li><a href="https://doi.org/10.1037/h0055873">Skinner, “Superstition” in the pigeon, 1948</a></li>
+        <li><a href="https://doi.org/10.1242/jeb.74.1.187">Why pigeons bob their heads, 1978</a></li>
+      </ul>
+      <p class="note">This is a simulated pigeon. No real ones were involved, and none of these researchers are connected to it.</p>
+    </div></aside>
+  </div>
+</section>
+
+<section data-page="proof" class="reading wrap" aria-labelledby="proof-title" hidden>
+  <div class="lead"><h1 id="proof-title">Check the pigeon</h1><p id="proof-lead">Everything it does can be worked out again from a seed. Your browser can do it now.</p></div>
+  <div class="paper checks">
+    <aside class="side">
+      <div data-when="live">
+        <h2>Why this can be trusted</h2>
+        <p><b>It is not a video.</b> Your browser runs the pigeon: its eyes, its two networks and its legs.</p>
+        <p><b>It can be repeated.</b> Same seed and same brain give the same pecks, to the tenth of a pixel, in any browser.</p>
+        <p><b>It is not edited.</b> Wrong keys, misses and refusals stay in.</p>
+        <h2>When it launches</h2>
+        <p>The run’s random numbers will come from a Solana block made as it starts, so it can’t be planned. The transaction will carry the log’s fingerprint, taken at the peck that signed it.</p>
+      </div>
+      <div data-when="launched" hidden>
+      <h2>Why this can be trusted</h2>
+      <p><b>It could not be planned.</b> The run’s random numbers come from a Solana block made as it started.</p>
+      <p><b>It is tied to the transaction.</b> The transaction carries the log’s fingerprint in a memo, taken at the peck that signed it.</p>
+      <p><b>It can be repeated.</b> Same seed and same brain give the same pecks, to the tenth of a pixel, in any browser.</p>
+      <p><b>It is not edited.</b> Wrong keys, misses and refusals stay in.</p>
+      <h2>What it doesn’t prove</h2>
+      <p id="limits">That a pigeon wanted a coin. It also can’t show how many rehearsals came before. Those happen on a test chain, and each real attempt gets a number.</p>
+      </div>
+    </aside>
+    <article>
+      <div class="head"><h2 id="run-name">This sitting</h2><div class="pair"><button id="check" class="action solid" type="button">Check it in this browser</button><button id="export" class="action" type="button"><svg aria-hidden="true"><use href="#i-down"/></svg>Export run</button></div></div>
+      <p class="verdict" id="verdict" role="status" hidden></p>
+      <dl class="facts" id="facts"></dl>
+      <h2>Every peck</h2>
+      <p><span data-when="launched" hidden>Press a line to watch that moment. </span>Each line carries a fingerprint of everything before it, so no line can be changed, added or dropped without breaking the rest.</p>
+      <ol class="history" id="history"></ol>
+    </article>
+  </div>
+</section>
+</main>
+<footer class="wrap end"><a id="source2" hidden target="_blank" rel="noopener">Open source on GitHub</a><span>A simulation. Not financial advice, and the pigeon gives none.</span></footer>
+</body>
+</html>
