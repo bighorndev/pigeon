@@ -4,3 +4,5 @@ data/*.log
 data/brain-wip.json
 data/try-*
 keys
+data/coins-test
+go.cmd
