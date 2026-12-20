@@ -1,7 +1,7 @@
 // The page: one pigeon, seen three ways (in 3D, on its screen, in its log). Everything shown comes from core/world.js.
 import { Brain } from '../../core/brain.js';
 import { H, PALETTE, W, left } from '../../core/desktop.js';
-import { HZ, World, verify } from '../../core/world.js';
+import { HZ, World, again as remake, verify } from '../../core/world.js';
 import { BRAND } from './config.js';
 import { stage } from './stage.js';
 import { makePigeon } from './pigeon3d.js';
@@ -12,7 +12,7 @@ const num = (n) => n.toLocaleString('en-GB'), short = (s, a = 4, b = 4) => (s &&
 const clockOf = (t) => { const s = t / HZ; return `${String(Math.floor(s / 60)).padStart(2, '0')}:${(s % 60).toFixed(1).padStart(4, '0')}`; };
 const get = async (f) => { const r = await fetch(`/data/${f}`); if (!r.ok) throw new Error(`${f} ${r.status}`); return r.json(); };
 
-const [brainFile, run, training] = await Promise.all([get('brain.json'), get('run.json'), get('training.json')]);
+const [brainFile, run, training, coins] = await Promise.all([get('brain.json'), get('run.json'), get('training.json'), get('coins.json')]);
 const pecks = run.test ? null : await get('pecks.json').catch(() => null);
 const brain = Brain.load(brainFile), launched = !run.test && !!run.tx, txUrl = launched ? `https://solscan.io/tx/${run.tx.signature}` : '';
 
@@ -27,14 +27,15 @@ function sitting(n) {
 }
 
 let mode = 'live', world, paused = false, carry = 0, last = performance.now(), liveN = -1, before = 0, shown = { events: -1, drawn: -1, thought: null };
-const replay = () => new World({ brain, seed: run.seed, desk: { test: run.test }, answers: run.answers });
+let tape = launched ? run : null; // the recording the second tab plays: the launch, or one of its coins
 function begin(m, t = 0) {
   mode = m; carry = 0; shown = { events: -1, drawn: -1, thought: null };
-  if (m === 'run') { world = replay(); while (world.t < t) world.tick(); } else { const n = liveNow().n; liveN = n; world = sitting(n); before = countBefore(n); }
+  if (m === 'run') { world = remake(tape, brain); while (world.t < t) world.tick(); } else { const n = liveNow().n; liveN = n; world = sitting(n); before = countBefore(n); }
   document.querySelectorAll('[data-mode]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.mode === m)));
-  $('caption').textContent = m === 'live' ? (launched ? 'The coin is out and the grain has stopped. It is still pecking.' : 'It looks at the screen, picks something and pecks it. Everyone sees the same pigeon at the same moment.') : 'The launch, at the speed it happened. Nobody tells it what the buttons do.';
+  $('caption').textContent = m === 'live' ? (launched ? 'The coin is out and the grain has stopped. It is still pecking.' : 'It looks at the screen, picks something and pecks it. Everyone sees the same pigeon at the same moment.') : tape.any ? `How it typed $${tape.ticker}. ${tape.pecks} pecks, at a pigeon’s speed.` : 'The launch, at the speed it happened. Nobody tells it what the buttons do.';
   $('again').hidden = m === 'live'; $('pause').hidden = m === 'live'; $('clock').hidden = m === 'live';
-  $('foot').textContent = m === 'live' ? (launched ? 'Worked out in your browser from the launch transaction’s signature.' : 'Worked out in your browser, with no server in between. Its wallet is switched off.') : `Recorded ${new Date(run.startedAt).toUTCString()}. Shown at the speed it happened.`;
+  $('foot').textContent = m === 'live' ? (launched ? 'Worked out in your browser from the launch transaction’s signature.' : 'Worked out in your browser, with no server in between. Its wallet is switched off.') : tape.any ? `Attempt ${tape.attempt} from Solana block ${num(tape.block.slot)}.` : `Recorded ${new Date(run.startedAt).toUTCString()}. Shown at the speed it happened.`;
+  document.querySelector('.tabs').hidden = !tape; if (tape) document.querySelector('[data-mode=run]').textContent = tape.any ? `$${tape.ticker}` : 'Launch';
   hold(false); bird3d?.jump();
 }
 /** Pecks in the sittings before this one, from the table made after the launch. */
@@ -58,14 +59,14 @@ const STEPS = ['Open the browser', 'Open the launch page', 'Pick the name field'
 $('steps').append(...STEPS.map((s) => { const li = el('li'); li.append(el('span', '', s)); return li; }));
 const steps = [...$('steps').children];
 const link = (href, text) => { const a = el('a', '', text); a.href = href; a.target = '_blank'; a.rel = 'noopener'; return a; };
-const said = (e) => (e.kind === 'chain' ? (e.ok ? `Confirmed on ${run.test ? 'the test chain' : 'Solana'}` : `The chain said no: ${e.why}`) : e.did || `Nothing. It hit ${e.on}`);
+const said = (e) => (e.kind === 'chain' ? (e.ok ? `Confirmed on ${world.desk.test ? 'the test chain' : 'Solana'}` : `The chain said no: ${e.why}`) : e.did || `Nothing. It hit ${e.on}`);
 function words() {
   const ev = world.events;
   if (ev.length !== shown.events) {
     shown.events = ev.length;
     $('log').replaceChildren(...ev.slice(-9).reverse().map((e) => {
       const li = el('li', e.kind === 'peck' && !e.did ? 'miss' : ''), text = el('span', '', said(e)); li.append(el('time', '', clockOf(e.t)), text, el('code', '', e.kind === 'peck' ? `${Math.round(e.x)}, ${Math.round(e.y)}` : ''));
-      if (e.kind === 'chain' && e.ok && txUrl && mode === 'run') { text.append(' · ', link(txUrl, 'transaction')); } return li;
+      if (e.kind === 'chain' && e.ok && mode === 'run') { text.append(' · ', link(`https://solscan.io/tx/${e.signature}`, 'transaction')); } return li;
     }));
     if (!ev.length) $('log').append(el('li', 'miss', 'No pecks yet'));
     const miss = ev.filter((e) => e.kind === 'peck' && !e.did).length, n = world.n;
@@ -76,7 +77,7 @@ function words() {
     $('now').textContent = !ev.length ? 'Looking at the screen' : world.waiting ? 'Signed. Waiting for the chain' : said(ev.at(-1));
   }
   $('clock').textContent = clockOf(world.t);
-  const b = world.bird, doing = world.waiting ? 'Waiting' : { walk: b.hit ? 'Walking over' : 'Wandering', aim: 'Taking aim', strike: 'Pecking', rise: 'Pecking', look: 'Looking' }[b.mode], end = mode === 'run' && world.t >= run.ticks;
+  const b = world.bird, doing = world.waiting ? 'Waiting' : { walk: b.hit ? 'Walking over' : 'Wandering', aim: 'Taking aim', strike: 'Pecking', rise: 'Pecking', look: 'Looking' }[b.mode], end = mode === 'run' && world.t >= tape.ticks;
   $('doing').textContent = end ? 'Run complete' : paused ? 'Paused' : doing; $('doing').className = end || paused ? '' : 'on';
   $('n-speed').textContent = b.speed.toFixed(0); $('n-beak').textContent = (21.8 * (1 - b.down)).toFixed(1);
 }
@@ -93,7 +94,7 @@ function frame(now) {
     const l = liveNow(); if (l.n !== liveN) begin('live');
     const stop = performance.now() + 10; while (world.t < l.t && performance.now() < stop) world.tick();
     if (l.t - world.t > HZ) { $('doing').textContent = 'Catching up'; return; }
-  } else if (!paused) { carry += dt * HZ; while (carry >= 1) { carry -= 1; if (world.t < run.ticks) world.tick(); } }
+  } else if (!paused) { carry += dt * HZ; while (carry >= 1) { carry -= 1; if (world.t < tape.ticks) world.tick(); } }
   if (!document.querySelector('[data-page=desktop]').hidden) {
     const fresh = world.drawn !== shown.drawn; if (fresh) { shown.drawn = world.drawn; paint(); }
     screen(); pointer(); words(); bird3d?.draw(world, dt, fresh);
@@ -139,6 +140,17 @@ $('export').addEventListener('click', () => { const a = el('a'), what = launched
 $('how-train').textContent = `It started with random weights and pecked at random. Whenever a peck brought a launch one step closer, it got grain. Any other peck got nothing. B. F. Skinner called this shaping, and he used it on real pigeons. Practice started from thousands of half-finished screens, with 16 tries at each. Ours took ${num(training.pecks)} pecks and ${num(training.grain)} grains.`;
 curve($('curve'), training); $('curve-note').textContent = `Pecks from an empty desktop to a launched coin, tested as it learned. A perfect launch takes 14. The finished pigeon takes ${training.final.median} on a typical try and ${training.final.worst} at worst, over ${training.final.tries} tries.`;
 
+/* ---------------------------------------------------------------- its coins */
+if (coins.length) {
+  $('coins').hidden = false; $('coins-n').textContent = `${coins.length} so far`;
+  $('coin-list').append(...[...coins].reverse().map((c) => {
+    const li = el('li'), img = el('img'), b = el('button', 'action', 'Watch'), name = el('h3', '', `$${c.ticker}`), row = el('div', 'coin-links');
+    img.src = `/coins/${c.ticker}.png`; img.alt = ''; img.width = 96; img.height = 96; img.loading = 'lazy'; b.type = 'button'; b.setAttribute('aria-label', `Watch it type ${c.ticker}`);
+    b.addEventListener('click', async () => { b.disabled = true; try { tape = await (await fetch(`/coins/${c.ticker}.run.json`)).json(); begin('run'); $('computer').scrollIntoView(); } finally { b.disabled = false; } });
+    row.append(b, link(`https://pump.fun/coin/${c.mint}`, 'Pump.fun'), link(`https://solscan.io/tx/${c.signature}`, 'Transaction')); const text = el('div'); text.append(name, el('p', '', `${c.pecks} pecks, attempt ${c.attempt}`), row); li.append(img, text); return li;
+  }));
+}
+
 /* ---------------------------------------------------------------- pages, theme, links */
 const NAMES = { desktop: 'desktop', computer: 'desktop', how: 'how', proof: 'proof' };
 function page() {
@@ -150,10 +162,9 @@ function page() {
 addEventListener('hashchange', page);
 const themed = () => { const light = document.documentElement.dataset.theme === 'light'; $('theme').querySelector('use').setAttribute('href', light ? '#i-moon' : '#i-sun'); $('theme').setAttribute('aria-label', light ? 'Switch to the dark page' : 'Switch to the light page'); document.querySelector('meta[name=theme-color]').content = light ? '#f3f4ee' : '#04412f'; };
 $('theme').addEventListener('click', () => { const r = document.documentElement; r.dataset.theme = r.dataset.theme === 'light' ? 'dark' : 'light'; try { localStorage.setItem('pigeon-theme', r.dataset.theme); } catch { /* private mode */ } themed(); });
-$('pause').addEventListener('click', () => { if (world.t >= run.ticks) begin('run'); else hold(!paused); });
+$('pause').addEventListener('click', () => { if (world.t >= tape.ticks) begin('run'); else hold(!paused); });
 $('again').addEventListener('click', () => begin('run'));
 document.querySelectorAll('[data-mode]').forEach((b) => b.addEventListener('click', () => begin(b.dataset.mode)));
-document.querySelector('.tabs').hidden = !launched; // nothing to switch between until it has launched
 const ca = BRAND.ca || (launched ? run.mint : ''); if (ca) { const b = $('ca'); b.hidden = false; b.querySelector('b').textContent = short(ca); b.setAttribute('aria-label', `Copy the contract address ${ca}`); b.addEventListener('click', async () => { await navigator.clipboard.writeText(ca).catch(() => {}); const t = b.querySelector('span'); t.textContent = 'Copied'; setTimeout(() => { t.textContent = 'CA'; }, 1400); }); }
 for (const id of ['source', 'source2']) if (BRAND.github) { $(id).hidden = false; $(id).href = BRAND.github; }
 if (BRAND.x) { $('x').hidden = false; $('x').href = BRAND.x; }
