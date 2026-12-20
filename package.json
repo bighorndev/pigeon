@@ -1,0 +1,21 @@
+{
+  "name": "pigeon",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "A virtual pigeon with a computer and a Solana wallet.",
+  "scripts": {
+    "train": "node train/train.mjs",
+    "rehearse": "node launch/launch.mjs --cluster local",
+    "launch": "node launch/launch.mjs --cluster mainnet",
+    "build": "node scripts/build.mjs",
+    "dev": "node scripts/serve.mjs",
+    "test": "node --test test/*.test.mjs"
+  },
+  "dependencies": {
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
+  }
+}
