@@ -7,7 +7,7 @@ import { Brain } from '../core/brain.js';
 import { NAME, OWN, answered, draw, fresh, left, peck } from '../core/desktop.js';
 import { sha256 } from '../core/num.js';
 import { World, verify } from '../core/world.js';
-import { create, key, base58, keypair, memo, message } from '../launch/solana.mjs';
+import { base58, budget, create, key, keypair, memo, message, signed } from '../launch/solana.mjs';
 
 const read = (f) => JSON.parse(readFileSync(new URL(`../data/${f}`, import.meta.url)));
 const brain = Brain.load(read('brain.json')), runs = ['rehearsal.json', 'launch.json'].filter((f) => existsSync(new URL(`../data/${f}`, import.meta.url)));
@@ -41,6 +41,16 @@ test('the wallet signs its own coin and nothing else', () => {
   const cat = box({ ...press(spell(form, NAME), 'the Done key').s, picture: 2 }); assert.ok(!cat.sign); assert.match(cat.did, /refused cat\.png/);
   assert.ok(!press(form, 'the Launch button').sign);
   assert.equal(left(answered(own.s, { ok: true, mint: 'x' })), 0);
+});
+
+test('the second wallet signs any name but PIGEON', () => {
+  const form = fresh({ app: 'browser', page: 'launch', any: true }), make = (w) => press(press({ ...press(spell(form, w), 'the Done key').s, picture: 2 }, 'the Launch button').s, 'the Approve button');
+  assert.equal(make('PIGEOT').sign, true); assert.equal(make('Q').sign, undefined);
+});
+test('a paired coin still fits in one transaction when the main coin has a pool', () => {
+  const [w, m, a, b, c, d, e] = Array.from({ length: 7 }, () => keypair()), name = 'ABCDEFGHIJ', pair = { mint: a.address, program: 'TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb', curve: b.address, pool: [c.address, d.address, e.address] };
+  const tx = signed([...budget(400_000, 200_000), create({ mint: m.address, user: w.address, name, symbol: name, uri: `https://www.peckbrain.fun/coins/${name}.json`, pair }), memo(`pigeon-1 250 ${'a'.repeat(64)}`)], [w, m], a.address);
+  assert.ok(tx.raw.length <= 1232, `${tx.raw.length} bytes`);
 });
 
 test('the transaction makes one coin for one wallet, with a memo', () => {
